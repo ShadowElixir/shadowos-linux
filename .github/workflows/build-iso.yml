@@ -145,77 +145,15 @@ jobs:
           FILENAME: ${{ matrix.filename }}
           ARCH: ${{ matrix.arch }}
         run: |
-          BASE_DIR="files/flatpaks"
-          REFS_STRING=""
-          EXCLUDE_STRING=""
-
-          process_file() {
-            local file_path=$1
-            local mode=$2
-            if [ -f "$file_path" ]; then
-              while IFS= read -r ID || [ -n "$ID" ]; do
-                [[ -z "$ID" || "$ID" =~ ^# ]] && continue
-                CLEAN_ID=$(echo "$ID" | tr -d '\r' | xargs)
-
-                if [[ "$mode" == "exclude" ]]; then
-                  EXCLUDE_STRING+="$CLEAN_ID "
-                else
-                  FULL_REF=$(curl -s "https://flathub.org/api/v2/appstream/$CLEAN_ID" | jq -r '.bundle.value // empty')
-                  if [ -n "$FULL_REF" ] && [ "$FULL_REF" != "null" ]; then
-                    REFS_STRING+="$FULL_REF "
-                  else
-                    REFS_STRING+="app/$CLEAN_ID/x86_64/stable "
-                  fi
-                fi
-              done < "$file_path"
-            fi
-          }
-
-          process_file "$BASE_DIR/app" "include"
-          process_file "$BASE_DIR/runtime" "include"
-
-          for item_path in "$BASE_DIR"/*; do
-            if [ -f "$item_path" ]; then
-              ITEM_NAME=$(basename "$item_path")
-
-              if [[ "$ITEM_NAME" == "app" || "$ITEM_NAME" == "runtime" ]]; then
-                continue
-              fi
-
-              if [[ "$ITEM_NAME" == -* ]]; then
-                CLEAN_MATCH="${ITEM_NAME#-}"
-                IFS=',' read -ra TARGETS <<< "$CLEAN_MATCH"
-                for target in "${TARGETS[@]}"; do
-                  if [[ "$FILENAME" == *"$target"* ]]; then
-                    process_file "$item_path" "exclude"
-                    break
-                  fi
-                done
-              else
-                IFS=',' read -ra TARGETS <<< "$ITEM_NAME"
-                for target in "${TARGETS[@]}"; do
-                  if [[ "$FILENAME" == *"$target"* ]]; then
-                    process_file "$item_path" "include"
-                    break
-                  fi
-                done
-              fi
-            fi
-          done
-
           FINAL_REFS=""
-          for ref in $REFS_STRING; do
-            MATCHED=false
-            for skip in $EXCLUDE_STRING; do
-              if [[ "$ref" == *"$skip"* ]]; then
-                MATCHED=true
-                break
-              fi
-            done
-            if [[ "$MATCHED" == false ]]; then
-              FINAL_REFS+="$ref "
+          while IFS= read -r ID; do
+            FULL_REF=$(curl -s "https://flathub.org/api/v2/appstream/$ID" | jq -r '.bundle.value // empty')
+            if [ -n "$FULL_REF" ] && [ "$FULL_REF" != "null" ]; then
+              FINAL_REFS+="$FULL_REF "
+            else
+              FINAL_REFS+="app/$ID/x86_64/stable "
             fi
-          done
+          done < <(bash files/scripts/flatpak-list.sh "$FILENAME")
 
           FINAL_REFS=$(echo "$FINAL_REFS" | xargs)
           echo "refs=$FINAL_REFS" >> "$GITHUB_OUTPUT"

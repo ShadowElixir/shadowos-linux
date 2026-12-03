@@ -1,11 +1,12 @@
 #!/bin/bash
 set -euo pipefail
 
-DES=("cosmic" "kde" "gnome" "xfce")
+DES=("cosmic" "kde" "gnome" "xfce" "cutefish")
 GPUS=("base" "nvidia" "nvidia-legacy")
 STEAMS=("steam" "nosteam")
 CHANNELS=("stable" "beta")
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 OUT="recipes/variants"
 mkdir -p "$OUT"
 
@@ -35,6 +36,26 @@ os_release() {
   echo "  - type: os-release"
   echo "    properties:"
   echo "      VARIANT_ID: $1"
+}
+
+# Flatpaks come from files/flatpaks (shared with the ISO workflow).
+# $1 = variant name, $2 = also set up the user-scope Flathub repo (true/false)
+flatpak_module() {
+  echo
+  echo "  - type: default-flatpaks"
+  echo "    configurations:"
+  echo "      - notify: false"
+  echo "        scope: system"
+  echo "        repo:"
+  echo "          title: Flathub (system)"
+  echo "        install:"
+  bash "${SCRIPT_DIR}/flatpak-list.sh" "$1" | sed 's/^/          - /'
+  if [ "$2" = "true" ]; then
+    echo "      - notify: false"
+    echo "        scope: user"
+    echo "        repo:"
+    echo "          title: Flathub (user)"
+  fi
 }
 
 # ---------- bazzite ----------
@@ -72,7 +93,8 @@ make_bazzite() {
     echo
     echo "modules:"
     echo "  - from-file: common-${de}.yml"
-    echo "  - from-file: common-${steam}.yml"
+    [ "$steam" = "nosteam" ] && echo "  - from-file: common-nosteam.yml"
+    flatpak_module "$file" true
     os_release "$name"
 
     if [ "$channel" = "beta" ]; then
@@ -98,6 +120,7 @@ make_fedora() {
     echo
     echo "modules:"
     echo "  - from-file: common-lite.yml"
+    flatpak_module "$name" false
     os_release "$name"
   } > "${OUT}/${name}.yml"
 }

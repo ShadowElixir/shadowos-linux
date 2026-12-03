@@ -20,17 +20,6 @@ modules:
       packages:
         - plasma-login-manager
         
-  - type: default-flatpaks
-    configurations:
-      - notify: false
-        scope: system
-        repo:
-          title: Flathub (system)
-        install:
-          - org.kde.gwenview
-          - org.kde.kcalc
-          - org.kde.haruna
-
   - type: script
     snippets:
       - "[ -f /etc/xdg/mimeapps.list ] && sed -i 's|application/vnd.flatpak.ref=org.gnome.Software.desktop|application/vnd.flatpak.ref=org.kde.discover.desktop|g' /etc/xdg/mimeapps.list"

@@ -9,7 +9,7 @@
 #   IMAGE_REF  registry reference of the payload, e.g. ghcr.io/shadowelixir/shadowos-gnome
 #   IMAGE_TAG  latest | beta
 #   FLAVOR     bazzite | lite
-#   DESKTOP    cosmic | kde | gnome | xfce | lite
+#   DESKTOP    cosmic | kde | gnome | xfce | cutefish | lite
 #   NVIDIA     true | false
 set -exo pipefail
 
@@ -118,13 +118,16 @@ dnf install -y livesys-scripts
 case "$DESKTOP" in
 cosmic | kde | gnome | xfce) livesys_session="$DESKTOP" ;;
 lite) livesys_session="lxqt" ;;
+cutefish) livesys_session="" ;; # no livesys session exists for Cutefish
 *)
     echo "::error::Unknown DESKTOP: $DESKTOP"
     exit 1
     ;;
 esac
 
-if [ -e "/usr/libexec/livesys/sessions.d/livesys-$livesys_session" ]; then
+if [ "$DESKTOP" = "cutefish" ]; then
+    echo "livesys-scripts has no Cutefish session, autologin is configured through cutefish-dm below"
+elif [ -e "/usr/libexec/livesys/sessions.d/livesys-$livesys_session" ]; then
     sed -i "s/^livesys_session=.*/livesys_session=$livesys_session/" /etc/sysconfig/livesys
 elif [ "$DESKTOP" = "lite" ]; then
     echo "::warning::livesys-scripts has no '$livesys_session' session, relying on the LightDM autologin fallback"
@@ -133,6 +136,19 @@ else
     exit 1
 fi
 systemctl enable livesys.service livesys-late.service
+
+if [ "$DESKTOP" = "cutefish" ]; then
+    # Log the live user (created by livesys at boot) straight into Cutefish and
+    # put the installer on the desktop. Only exists in the live image: the
+    # installed system comes from the published image.
+    cat >/etc/cutefish-dm.conf <<'CFDM'
+[Autologin]
+User=liveuser
+Session=cutefish-wayland
+CFDM
+    mkdir -p /etc/skel/Desktop
+    cp /usr/share/applications/liveinst.desktop /etc/skel/Desktop/ 2>/dev/null || :
+fi
 
 if [ "$DESKTOP" = "lite" ]; then
     # Log the live user straight into LXQt (X11) and put the installer on the desktop

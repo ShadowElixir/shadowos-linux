@@ -13,28 +13,6 @@ modules:
       - source: base
         destination: /
         
-  - type: default-flatpaks
-    configurations:
-      - notify: false
-        scope: system
-        repo:
-          title: Flathub (system)
-        install:
-          - io.gitlab.librewolf-community
-          - org.qbittorrent.qBittorrent
-          - it.mijorus.gearlever
-          - org.onlyoffice.desktopeditors
-          - com.github.tchx84.Flatseal
-          - io.missioncenter.MissionCenter
-          - com.ranfdev.DistroShelf
-          - io.github.flattool.Warehouse
-          - io.github.peazip.PeaZip
-          - org.gnome.Firmware
-      - notify: false
-        scope: user
-        repo:
-          title: Flathub (user)
-          
   - type: os-release
     properties:
       NAME: ShadowOS

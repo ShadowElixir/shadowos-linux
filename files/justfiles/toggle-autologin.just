@@ -41,8 +41,21 @@ toggle-autologin:
             fi
         fi
 
+    elif systemctl is-active --quiet cutefish-dm; then
+        CONF='/etc/cutefish-dm.conf'
+        sudo touch "$CONF"
+
+        if grep -q '^\[Autologin\]' "$CONF"; then
+            echo 'Disabling Cutefish autologin...'
+            # Drop the whole [Autologin] section (up to the next section header)
+            sudo sed -i '/^\[Autologin\]/,/^\[/{/^\[Autologin\]/d;/^\[/!d}' "$CONF"
+        else
+            echo "Enabling Cutefish autologin for $USERNAME..."
+            printf '\n[Autologin]\nUser=%s\nSession=cutefish-wayland\n' "$USERNAME" | sudo tee -a "$CONF" >/dev/null
+        fi
+
     else
-        echo "Error: Neither cosmic-greeter nor lightdm appears to be actively running."
+        echo "Error: None of cosmic-greeter, lightdm or cutefish-dm appears to be actively running."
         exit 1
     fi
 

@@ -35,7 +35,7 @@
 <h1 align="center">Overview</h1>
 
 - All the benefits of [Bazzite](https://github.com/ublue-os/bazzite#about--features), [Universal Blue](https://github.com/ublue-os/bazzite#universal-blue) and [Fedora Atomic](https://github.com/ublue-os/bazzite#features-from-fedora-linux-kinoite--silverblue).
-- 4 choices of Desktop Environments (Cosmic, XFCE, KDE and Gnome) instead of just 2 (KDE/Gnome)
+- 5 choices of Desktop Environments (Cosmic, XFCE, KDE, Gnome and [Cutefish](https://github.com/cutefishos)) instead of just 2 (KDE/Gnome)
 - ShadowOS Lite option based on [BlueBuild Fedora Base](https://github.com/blue-build/base-images) with LXQt, IceWM and Openbox for old computers, includes x86-64 and arm64 builds.
 - Windows 7 theme included in KDE Plasma *([AeroThemePlasma](https://gitgud.io/aeroshell/atp/aerothemeplasma))*
 - Windows XP theme included in XFCE *(slightly tweaked [xfce-winxp-tc](https://github.com/rozniak/xfce-winxp-tc))*
@@ -47,7 +47,7 @@
 - Replaced Lutris with a [custom build](https://github.com/ShadowElixir/HeroicGamesLauncher) of [Heroic Games Launcher](https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher) that [fixes console mode](https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/pull/5620).
 - Have an android phone? ADB, Heimdall (+frontend), [scrcpy](https://github.com/Genymobile/scrcpy) and [Universal Android Debloater](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation) are included in ShadowOS
 - `ujust scrcpy-cam` command included if you want to use your phone's camera as your camera *(you might want to run `ujust scrcpy-cam edit` first)*
-- `ujust toggle-autologin` command included in Cosmic/XFCE/Lite variants if you prefer to auto-login into your desktop *(KDE/Gnome should have the option in settings)*
+- `ujust toggle-autologin` command included in Cosmic/XFCE/Cutefish/Lite variants if you prefer to auto-login into your desktop *(KDE/Gnome should have the option in settings)*
 - Automatic system, flatpak, appimage, brew and theme updates
 - Replaced Bazaar with Gnome Software *(Cosmic Store in the Cosmic variant)*
 - Run MangoHUD in any game out-of-the-box just by pressing the `END` key

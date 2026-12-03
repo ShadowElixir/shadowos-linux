@@ -1,0 +1,23 @@
+---
+# yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
+modules:
+  - from-file: common.yml
+  - from-file: common-nognome.yml
+
+  - type: script
+    scripts:
+      - cutefish.sh
+
+  - type: systemd
+    system:
+      enabled:
+        - cutefish-dm.service
+
+  - type: os-release
+    properties:
+      VARIANT: Cutefish
+      VERSION_CODENAME: Cutefish
+
+  - type: justfiles
+    include:
+      - toggle-autologin.just
