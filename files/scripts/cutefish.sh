@@ -22,7 +22,7 @@ DOWNLOAD_URL="https://github.com/ShadowElixir/cutefish/releases/latest/download/
 OUTPUT_FILE="${TARGET_DIR}/cutefish-latest.rpm"
 
 if curl -fL --connect-timeout 10 --retry 3 --retry-delay 2 "$DOWNLOAD_URL" -o "$OUTPUT_FILE"; then
-    dnf install -y "$OUTPUT_FILE"
+    dnf install -y --allowerasing "$OUTPUT_FILE"
     rm -rf "$TARGET_DIR"
 else
     echo "Error: Failed to fetch the Cutefish RPM from GitHub releases."
