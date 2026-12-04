@@ -353,6 +353,7 @@ jobs:
           DATE: ${{ steps.meta.outputs.date }}
           DESKTOP: ${{ matrix.desktop }}
           FILENAME: ${{ matrix.filename }}
+          ARCH: ${{ matrix.arch }}
         run: |
           F="$FILENAME"
           CHANNEL=stable; [[ "$F" == *-beta ]] && { CHANNEL=beta; F="${F%-beta}"; }
@@ -360,11 +361,13 @@ jobs:
           case "$F" in
             *-nvidia-legacy) GPU=nvidia-legacy ;;
             *-nvidia)        GPU=nvidia ;;
-            *)               GPU=base ;;
+            *)               GPU=amd-intel ;;
           esac
-          SUB="$DATE/$DESKTOP/$GPU"
-          [ "$DESKTOP" != "lite" ] && SUB="$SUB/$STEAM"
-          SUB="$SUB/$CHANNEL"
+          if [ "$DESKTOP" = "lite" ]; then
+            SUB="$DATE/lite/$GPU/$ARCH"
+          else
+            SUB="$DATE/$DESKTOP/$GPU/$STEAM/$CHANNEL"
+          fi
 
           install -m 700 -d ~/.ssh
           install -m 600 /dev/stdin ~/.ssh/sf_key <<< "$SF_SSH_KEY"
