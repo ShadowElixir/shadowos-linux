@@ -341,3 +341,19 @@ jobs:
           name: ${{ steps.meta.outputs.full_iso_name }}-f${{ steps.clean_version.outputs.stable_one }}-${{ steps.meta.outputs.arch }}-${{ steps.meta.outputs.date }}-${{ steps.meta.outputs.sha_short }}.zip
           retention-days: 4
           compression-level: 0
+
+      - name: Upload ISO to SourceForge
+        shell: bash
+        env:
+          SF_SSH_KEY: ${{ secrets.SF_SSH_KEY }}
+          SF_USER: shadowelixir
+          SF_PROJECT: shadowos-linux
+          DIR: ${{ steps.final_path.outputs.iso_path }}
+          ISO: ${{ steps.iso_name.outputs.iso_file }}
+        run: |
+          install -m 700 -d ~/.ssh
+          install -m 600 /dev/stdin ~/.ssh/sf_key <<< "$SF_SSH_KEY"
+          ssh-keyscan frs.sourceforge.net >> ~/.ssh/known_hosts
+          rsync -e "ssh -i ~/.ssh/sf_key" --partial --inplace \
+            "$DIR/$ISO" "$DIR/$ISO-CHECKSUM" \
+            "$SF_USER,$SF_PROJECT@frs.sourceforge.net:/home/frs/project/$SF_PROJECT/"
