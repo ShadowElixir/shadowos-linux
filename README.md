@@ -89,10 +89,11 @@
 <h2 align="center">ISO</h2>
 
 You can download the latest ISO file from:
-- **[The official website](https://shadowelixir.github.io/linux/)*** *([Source Code](https://github.com/ShadowElixir/linux))*
+- **[The official website](https://shadowelixir.github.io/linux/)** *([Source Code](https://github.com/ShadowElixir/linux))*
+- **[The official SourceForge](https://sourceforge.net/projects/shadowos-linux/files/)**
 - The '[Actions](https://github.com/ShadowElixir/shadowos-linux/actions/workflows/build-iso.yml)' page
 
-**credits to [nightly.link](https://github.com/oprypin/nightly.link) for allowing artifact downloads without needing an account*
+*credits to [nightly.link](https://github.com/oprypin/nightly.link) for allowing artifact downloads without needing an account*
 
 <h2 align="center">Rebase</h2>
 
