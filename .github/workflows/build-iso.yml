@@ -118,6 +118,7 @@ jobs:
           FLAVOR: ${{ matrix.flavor }}
           DESKTOP: ${{ matrix.desktop }}
           NVIDIA: ${{ matrix.nvidia }}
+          RUN_STARTED_AT: ${{ github.run_started_at }}
         run: |
           if [[ "$FILENAME" == *-beta ]]; then
             ISO_NAME="${FILENAME%-beta}"
@@ -135,7 +136,7 @@ jobs:
           echo "full_iso_name=$FILENAME" >> "$GITHUB_OUTPUT"
           echo "image_tag=$IMAGE_TAG" >> "$GITHUB_OUTPUT"
           echo "arch=$ARCH" >> "$GITHUB_OUTPUT"
-          echo "date=$(TZ="Asia/Beirut" date +'%Y%m%d')" >> "$GITHUB_OUTPUT"
+          echo "date=$(TZ="Asia/Beirut" date -d "$RUN_STARTED_AT" +'%Y%m%d')" >> "$GITHUB_OUTPUT"
           echo "sha_short=$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Resolve Dynamic Flatpak Refs
@@ -350,7 +351,7 @@ jobs:
           SF_PROJECT: shadowos-linux
           DIR: ${{ steps.final_path.outputs.iso_path }}
           ISO: ${{ steps.iso_name.outputs.iso_file }}
-          DATE: ${{ steps.meta.outputs.date }}
+          DATE: ${{ steps.meta.outputs.date }}-${{ steps.meta.outputs.sha_short }}
           DESKTOP: ${{ matrix.desktop }}
           FILENAME: ${{ matrix.filename }}
           ARCH: ${{ matrix.arch }}
