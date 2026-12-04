@@ -369,6 +369,11 @@ jobs:
           install -m 700 -d ~/.ssh
           install -m 600 /dev/stdin ~/.ssh/sf_key <<< "$SF_SSH_KEY"
           ssh-keyscan frs.sourceforge.net >> ~/.ssh/known_hosts
-          rsync -e "ssh -i ~/.ssh/sf_key -o WarnWeakCrypto=no" --mkpath --partial --inplace \
+
+          SSH_CMD="ssh -i ~/.ssh/sf_key -o WarnWeakCrypto=no"
+          REMOTE_BASE="/home/frs/project/$SF_PROJECT/$SUB"
+
+          $SSH_CMD "$SF_USER,$SF_PROJECT@frs.sourceforge.net" "mkdir -p -- '$REMOTE_BASE'"
+          rsync -e "$SSH_CMD" --partial --inplace \
             "$DIR/$ISO" "$DIR/$ISO-CHECKSUM" \
-            "$SF_USER,$SF_PROJECT@frs.sourceforge.net:/home/frs/project/$SF_PROJECT/$SUB/"
+            "$SF_USER,$SF_PROJECT@frs.sourceforge.net:$REMOTE_BASE/"
