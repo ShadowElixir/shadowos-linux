@@ -373,7 +373,6 @@ jobs:
           SSH_CMD="ssh -i ~/.ssh/sf_key -o WarnWeakCrypto=no"
           REMOTE_BASE="/home/frs/project/$SF_PROJECT/$SUB"
 
-          $SSH_CMD "$SF_USER,$SF_PROJECT@frs.sourceforge.net" "mkdir -p -- '$REMOTE_BASE'"
-          rsync -e "$SSH_CMD" --partial --inplace \
+          rsync -av --partial --inplace -e "$SSH_CMD" \
             "$DIR/$ISO" "$DIR/$ISO-CHECKSUM" \
             "$SF_USER,$SF_PROJECT@frs.sourceforge.net:$REMOTE_BASE/"
