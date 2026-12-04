@@ -386,3 +386,19 @@ jobs:
           rsync -av --partial --inplace -e "$SSH_CMD" \
             "$DIR/$ISO" "$DIR/$ISO-CHECKSUM" \
             "$REMOTE:$REMOTE_BASE/"
+
+      - name: Set SourceForge default download
+        continue-on-error: true
+        if: matrix.filename == 'shadowos-linux' && matrix.arch == 'x86_64'
+        shell: bash
+        env:
+          SF_API_KEY: ${{ secrets.SF_API_KEY }}
+          SF_PROJECT: shadowos-linux
+          ISO: ${{ steps.iso_name.outputs.iso_file }}
+          FOLDER: ${{ steps.meta.outputs.date }}-${{ steps.meta.outputs.sha_short }}
+        run: |
+          RESPONSE=$(curl -fsS -H "Accept: application/json" -X PUT \
+            -d "default=windows&default=mac&default=linux&default=bsd&default=solaris&default=others" \
+            -d "api_key=$SF_API_KEY" \
+            "https://sourceforge.net/projects/$SF_PROJECT/files/$FOLDER/cosmic/amd-intel/nosteam/stable/$ISO")
+          echo "$RESPONSE" | jq -e '.error | not' > /dev/null || { echo "SourceForge API error: $(echo "$RESPONSE" | jq -r .error)" >&2; exit 1; }
