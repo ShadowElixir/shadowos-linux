@@ -350,10 +350,25 @@ jobs:
           SF_PROJECT: shadowos-linux
           DIR: ${{ steps.final_path.outputs.iso_path }}
           ISO: ${{ steps.iso_name.outputs.iso_file }}
+          DATE: ${{ steps.meta.outputs.date }}
+          DESKTOP: ${{ matrix.desktop }}
+          FILENAME: ${{ matrix.filename }}
         run: |
+          F="$FILENAME"
+          CHANNEL=stable; [[ "$F" == *-beta ]] && { CHANNEL=beta; F="${F%-beta}"; }
+          STEAM=nosteam;  [[ "$F" == *-steam ]] && { STEAM=steam; F="${F%-steam}"; }
+          case "$F" in
+            *-nvidia-legacy) GPU=nvidia-legacy ;;
+            *-nvidia)        GPU=nvidia ;;
+            *)               GPU=base ;;
+          esac
+          SUB="$DATE/$DESKTOP/$GPU"
+          [ "$DESKTOP" != "lite" ] && SUB="$SUB/$STEAM"
+          SUB="$SUB/$CHANNEL"
+
           install -m 700 -d ~/.ssh
           install -m 600 /dev/stdin ~/.ssh/sf_key <<< "$SF_SSH_KEY"
           ssh-keyscan frs.sourceforge.net >> ~/.ssh/known_hosts
-          rsync -e "ssh -i ~/.ssh/sf_key" --partial --inplace \
+          rsync -e "ssh -i ~/.ssh/sf_key -o WarnWeakCrypto=no" --mkpath --partial --inplace \
             "$DIR/$ISO" "$DIR/$ISO-CHECKSUM" \
-            "$SF_USER,$SF_PROJECT@frs.sourceforge.net:/home/frs/project/$SF_PROJECT/"
+            "$SF_USER,$SF_PROJECT@frs.sourceforge.net:/home/frs/project/$SF_PROJECT/$SUB/"
