@@ -10,12 +10,13 @@ case "$(uname -m)" in
     *) echo "Error: Unsupported architecture: $(uname -m)"; exit 1 ;;
 esac
 
-REPO="https://github.com/ShadowElixir/HeroicGamesLauncher"
+REPO="https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher"
 
-TAG_URL=$(curl -fsSL --connect-timeout 10 --retry 3 -o /dev/null -w '%{url_effective}' "${REPO}/releases/latest")
-TAG="${TAG_URL##*/}"
+TAG=$(curl -fsSL --connect-timeout 10 --retry 3 "${REPO}/releases.atom" \
+    | grep -oE 'releases/tag/[^"]+' \
+    | head -n1 | cut -d/ -f3 || true)
 
-if [ -z "$TAG" ] || [ "$TAG" = "latest" ]; then
+if [ -z "$TAG" ]; then
     echo "Error: Could not resolve the latest release."
     exit 1
 fi
@@ -26,7 +27,7 @@ REL_PATH=$(curl -fsSL --connect-timeout 10 --retry 3 "${REPO}/releases/expanded_
 DOWNLOAD_URL="${REL_PATH:+https://github.com${REL_PATH}}"
 
 if [ -z "$DOWNLOAD_URL" ]; then
-    echo "Error: No ${ARCH_SUFFIX} RPM found in the latest release."
+    echo "Error: No ${ARCH_SUFFIX} RPM found in release ${TAG}."
     exit 1
 fi
 
