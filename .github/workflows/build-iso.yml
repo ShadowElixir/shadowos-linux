@@ -383,8 +383,17 @@ jobs:
           mkdir -p "$STAGE/$SUB"
           rsync -r -e "$SSH_CMD" "$STAGE/" "$REMOTE:/home/frs/project/$SF_PROJECT/"
 
+          # SourceForge blocks downloads over 10 GB
+          FILES=("$DIR/$ISO" "$DIR/$ISO-CHECKSUM")
+          if [ "$(stat -c%s "$DIR/$ISO")" -ge 9850000000 ]; then
+            command -v 7z >/dev/null || { sudo apt-get update && sudo apt-get install -y p7zip-full; }
+            mkdir -p "$DIR/parts"
+            7z a -v9g -mx0 -mmt=on "$DIR/parts/$ISO.7z" "$DIR/$ISO"
+            FILES=("$DIR/parts/$ISO".7z.* "$DIR/$ISO-CHECKSUM")
+          fi
+
           rsync -av --partial --inplace -e "$SSH_CMD" \
-            "$DIR/$ISO" "$DIR/$ISO-CHECKSUM" \
+            "${FILES[@]}" \
             "$REMOTE:$REMOTE_BASE/"
 
       - name: Set SourceForge default download
@@ -395,8 +404,10 @@ jobs:
           SF_API_KEY: ${{ secrets.SF_API_KEY }}
           SF_PROJECT: shadowos-linux
           ISO: ${{ steps.iso_name.outputs.iso_file }}
+          DIR: ${{ steps.final_path.outputs.iso_path }}
           FOLDER: ${{ steps.meta.outputs.date }}-${{ steps.meta.outputs.sha_short }}
         run: |
+          [ -d "$DIR/parts" ] && ISO="$ISO.7z.001"
           RESPONSE=$(curl -fsS -H "Accept: application/json" -X PUT \
             -d "default=windows&default=mac&default=linux&default=bsd&default=solaris&default=others" \
             -d "api_key=$SF_API_KEY" \
