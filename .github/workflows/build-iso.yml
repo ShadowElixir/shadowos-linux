@@ -385,7 +385,7 @@ jobs:
 
           # SourceForge blocks downloads over 10 GB
           FILES=("$DIR/$ISO" "$DIR/$ISO-CHECKSUM")
-          if [ "$(stat -c%s "$DIR/$ISO")" -ge 9850000000 ]; then
+          if [ "$(stat -c%s "$DIR/$ISO")" -ge 10000000000 ]; then
             command -v 7z >/dev/null || { sudo apt-get update && sudo apt-get install -y p7zip-full; }
             mkdir -p "$DIR/parts"
             7z a -v9g -mx0 -mmt=on "$DIR/parts/$ISO.7z" "$DIR/$ISO"
