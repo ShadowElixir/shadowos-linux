@@ -5,8 +5,6 @@ modules:
     install:
       packages:
         - gnome-disk-utility
-        - gnome-keyring
-        - gnome-keyring-pam
     remove:
       packages:
         - gnome-control-center-filesystem

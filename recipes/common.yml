@@ -28,7 +28,7 @@ modules:
         - epiphany-runtime
         - makemkv
         - lutris
-        
+
   - type: script
     snippets:
       - "[ -f /etc/xdg/mimeapps.list ] && sed -i 's|application/vnd.flatpak.ref=io.github.kolunmi.Bazaar.desktop|application/vnd.flatpak.ref=org.gnome.Software.desktop|g' /etc/xdg/mimeapps.list"
@@ -43,7 +43,6 @@ modules:
       - bloat.sh
       - uad.sh
       - quickgui.sh
-      - keyring.sh
       - update.sh
 
   - type: justfiles
