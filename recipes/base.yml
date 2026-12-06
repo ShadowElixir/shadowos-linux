@@ -54,6 +54,7 @@ modules:
       enabled:
         - ac3.service
         - ac3-keepalive.service
+        - oo7-daemon.service
 
   - type: initramfs
   - type: signing
