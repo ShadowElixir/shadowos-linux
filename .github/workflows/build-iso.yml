@@ -381,7 +381,17 @@ jobs:
 
           STAGE=$(mktemp -d)
           mkdir -p "$STAGE/$SUB"
-          rsync -r -e "$SSH_CMD" "$STAGE/" "$REMOTE:/home/frs/project/$SF_PROJECT/"
+          retry() {
+            local n
+            for n in 1 2 3 4 5; do
+              "$@" && return 0
+              echo "Attempt $n failed, retrying in 20s..." >&2
+              sleep 20
+            done
+            return 1
+          }
+
+          retry rsync -r -e "$SSH_CMD" "$STAGE/" "$REMOTE:/home/frs/project/$SF_PROJECT/"
 
           # SourceForge blocks downloads over 10 GB
           FILES=("$DIR/$ISO" "$DIR/$ISO-CHECKSUM")
@@ -392,7 +402,7 @@ jobs:
             FILES=("$DIR/parts/$ISO".7z.* "$DIR/$ISO-CHECKSUM")
           fi
 
-          rsync -av --partial --inplace -e "$SSH_CMD" \
+          retry rsync -av --partial --inplace -e "$SSH_CMD" \
             "${FILES[@]}" \
             "$REMOTE:$REMOTE_BASE/"
 
