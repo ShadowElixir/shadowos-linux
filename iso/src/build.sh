@@ -146,8 +146,6 @@ if [ "$DESKTOP" = "cutefish" ]; then
 User=liveuser
 Session=cutefish-wayland
 CFDM
-    mkdir -p /etc/skel/Desktop
-    cp /usr/share/applications/liveinst.desktop /etc/skel/Desktop/ 2>/dev/null || :
 fi
 
 if [ "$DESKTOP" = "lite" ]; then
@@ -165,6 +163,14 @@ fi
 
 # --------------------------------------------------------------- installer
 bash "$SCRIPT_DIR/titanoboa_hook_postrootfs.sh"
+
+# Cutefish has no livesys session to put the installer on the desktop, so do it
+# here, after the hook above: liveinst.desktop only exists once anaconda-live is installed.
+if [ "$DESKTOP" = "cutefish" ]; then
+    mkdir -p /etc/skel/Desktop
+    cp /usr/share/applications/liveinst.desktop /etc/skel/Desktop/liveinst.desktop
+    chmod +x /etc/skel/Desktop/liveinst.desktop
+fi
 
 # ------------------------------------------------------------------ EFI
 # Titanoboa needs the grub EFI binaries and expects the EFI dir in /boot/efi
