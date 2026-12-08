@@ -8,11 +8,6 @@ modules:
     scripts:
       - cutefish.sh
 
-  - type: systemd
-    system:
-      enabled:
-        - cutefish-dm.service
-
   - type: os-release
     properties:
       VARIANT: Cutefish
