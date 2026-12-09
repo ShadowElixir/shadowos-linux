@@ -114,6 +114,17 @@ bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registr
 %end
 KICKSTART
 
+# Anaconda writes /etc/systemd/system/default.target itself and picks
+# multi-user.target when it sees no desktop it knows (Cutefish), which
+# overrides the image's graphical.target
+if [ "${DESKTOP:-}" = "cutefish" ]; then
+    cat >>/usr/share/anaconda/post-scripts/install-configure-upgrade.ks <<'KICKSTART'
+%post --erroronfail --log=/tmp/anacoda_custom_logs/default-target.log
+systemctl set-default graphical.target
+%end
+KICKSTART
+fi
+
 # Copy the flatpaks installed in the live image to the new system
 cat >>/usr/share/anaconda/post-scripts/install-flatpaks.ks <<'KICKSTART'
 %post --erroronfail --nochroot --log=/tmp/anacoda_custom_logs/install-flatpaks.log
