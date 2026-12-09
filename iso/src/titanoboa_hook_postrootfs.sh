@@ -114,6 +114,16 @@ bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registr
 %end
 KICKSTART
 
+# Remove lockdown=confidentiality on BIOS/CSM installs (no EFI/MOK enrollment)
+cat >>/usr/share/anaconda/post-scripts/install-configure-upgrade.ks <<'KICKSTART'
+%post --erroronfail --nochroot --log=/tmp/anacoda_custom_logs/csm-lockdown.log
+set -euo pipefail
+if [ ! -d /sys/firmware/efi ]; then
+    chroot /mnt/sysimage rpm-ostree kargs --delete-if-present=lockdown=confidentiality || true
+fi
+%end
+KICKSTART
+
 # Anaconda writes /etc/systemd/system/default.target itself and picks
 # multi-user.target when it sees no desktop it knows (Cutefish), which
 # overrides the image's graphical.target
