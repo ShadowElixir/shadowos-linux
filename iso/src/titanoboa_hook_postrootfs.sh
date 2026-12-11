@@ -99,6 +99,9 @@ run0 --user=liveuser yad \\
     < /tmp/anaconda.log
 %end
 
+# Default hostname (the user can still change it in the installer)
+network --hostname=shadowos
+
 ostreecontainer --url=${IMAGE_REF}:${IMAGE_TAG} --transport=containers-storage --no-signature-verification
 %include /usr/share/anaconda/post-scripts/install-configure-upgrade.ks
 %include /usr/share/anaconda/post-scripts/disable-fedora-flatpak.ks
@@ -114,12 +117,29 @@ bootc switch --mutate-in-place --enforce-container-sigpolicy --transport registr
 %end
 KICKSTART
 
-# Remove lockdown=confidentiality on BIOS/CSM installs (no EFI/MOK enrollment)
+# Remove lockdown=confidentiality on BIOS/CSM installs (no EFI/MOK enrollment).
+# /mnt/sysimage is the ostree sysroot, not the deployment, so rpm-ostree can't run
+# there (it needs a booted ostree system). Edit the BLS boot entries directly instead.
 cat >>/usr/share/anaconda/post-scripts/install-configure-upgrade.ks <<'KICKSTART'
 %post --erroronfail --nochroot --log=/tmp/anacoda_custom_logs/csm-lockdown.log
 set -euo pipefail
 if [ ! -d /sys/firmware/efi ]; then
-    chroot /mnt/sysimage rpm-ostree kargs --delete-if-present=lockdown=confidentiality || true
+    echo "BIOS/CSM install detected, removing lockdown=confidentiality"
+    shopt -s nullglob
+    entries=(/mnt/sysimage/boot/loader/entries/*.conf)
+    if [ "${#entries[@]}" -eq 0 ]; then
+        echo "No BLS entries found in /mnt/sysimage/boot/loader/entries" >&2
+        exit 1
+    fi
+    for f in "${entries[@]}"; do
+        sed -i '/^options /s/[[:space:]]lockdown=confidentiality\b//g' "$f"
+        echo "--- $f"
+        grep '^options ' "$f"
+    done
+    if grep -q 'lockdown=' "${entries[@]}"; then
+        echo "lockdown karg is still present" >&2
+        exit 1
+    fi
 fi
 %end
 KICKSTART
