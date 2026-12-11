@@ -4,6 +4,11 @@ modules:
   - from-file: common.yml
   - from-file: common-nognome.yml
 
+  - type: dnf
+    install:
+      packages:
+        - gnome-software
+
   - type: script
     scripts:
       - cutefish.sh
