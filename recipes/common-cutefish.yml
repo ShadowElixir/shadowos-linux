@@ -13,6 +13,11 @@ modules:
     scripts:
       - cutefish.sh
 
+  - type: files
+    files:
+      - source: cutefish
+        destination: /
+
   - type: os-release
     properties:
       VARIANT: Cutefish

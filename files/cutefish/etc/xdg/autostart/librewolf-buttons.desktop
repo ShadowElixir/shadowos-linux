@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Librewolf window buttons fix
+Exec=/usr/libexec/librewolf-buttons
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

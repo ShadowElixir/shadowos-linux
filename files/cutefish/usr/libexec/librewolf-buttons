@@ -1,0 +1,23 @@
+#!/bin/bash
+# Cutefish writes its GTK settings (incl. window button layout) to the host GSettings
+# keyfile. Flatpak GTK/Firefox apps can't see it, so Librewolf shows no window buttons
+# on Wayland. Link the host keyfile dir into the Librewolf sandbox so it stays in sync.
+set -u
+APP="io.gitlab.librewolf-community"
+HOST_DIR="$HOME/.config/glib-2.0/settings"
+APP_GLIB="$HOME/.var/app/$APP/config/glib-2.0"
+
+command -v flatpak >/dev/null || exit 0
+flatpak info "$APP" >/dev/null 2>&1 || exit 0
+
+mkdir -p "$HOST_DIR" "$APP_GLIB"
+# Replace a stale copy of the settings dir with a link to the live one
+if [ ! -L "$APP_GLIB/settings" ]; then
+    rm -rf "$APP_GLIB/settings"
+    ln -s "$HOST_DIR" "$APP_GLIB/settings"
+fi
+
+flatpak override --user \
+    --filesystem=xdg-config/glib-2.0/settings:ro \
+    --env=GSETTINGS_BACKEND=keyfile \
+    "$APP"
