@@ -18,7 +18,10 @@ case "$ARCH" in
         ;;
 esac
 
-DOWNLOAD_URL="https://github.com/ShadowElixir/cutecosmic/releases/latest/download/cutecosmic-qt6.${ARCH_SUFFIX}.rpm"
+QT=$(rpm -q --qf '%{VERSION}' "qt6-qtbase.$ARCH_SUFFIX")
+TAG=$(curl -fsSL --retry 3 https://github.com/ShadowElixir/cutecosmic/releases.atom |
+  grep -o 'releases/tag/[^"]*' | sed 's|.*/||' | grep -- "-qt${QT//./\\.}$" | sed -n 1p)
+DOWNLOAD_URL="https://github.com/ShadowElixir/cutecosmic/releases/download/${TAG}/cutecosmic-qt6.${ARCH_SUFFIX}.rpm"
 OUTPUT_FILE="${TARGET_DIR}/cutecosmic-latest.rpm"
 
 if curl -fL --connect-timeout 10 --retry 3 --retry-delay 2 "$DOWNLOAD_URL" -o "$OUTPUT_FILE"; then
