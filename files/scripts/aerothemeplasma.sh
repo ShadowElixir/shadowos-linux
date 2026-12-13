@@ -34,10 +34,31 @@ cd ..
 
 # theme
 ## theme dependencies
+# fetch -devel packages matching the image's exact builds from Fedora Koji
+# install kvantum first so it and its dependencies are kept
+dnf install -y kvantum --setopt=disable_excludes=* --setopt=best=False
+rpm -qa --qf '%{NAME}.%{ARCH}\n' | sort -u > /tmp/win7theme/before.txt
+dnf install -y createrepo_c koji
+KOJI=/tmp/koji; mkdir -p "$KOJI"; ARCH=$(uname -m)
+# Fedora's signing key, so downloaded packages are verified
+KEYFILE=/etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-$(rpm -E %fedora)-primary
+KEY=$(gpg --show-keys --with-colons "$KEYFILE" | awk -F: '/^pub/ && !k {k=tolower(substr($5,9))} END {print k}')
+DEVELS=$(dnf -q repoquery --setopt=disable_excludes=* --qf '%{name} %{sourcerpm}\n' '*-devel' |
+    sed -E 's/-[^-]+-[^-]+\.src\.rpm$//' | sort -u)
+while read -r srpm; do
+    nvr=${srpm%.src.rpm}; rel=${nvr##*-}; nv=${nvr%-*}; ver=${nv##*-}; src=${nv%-*}
+    for pkg in $(awk -v s="$src" '$2 == s {print $1}' <<< "$DEVELS"); do
+        (cd "$KOJI" && { koji download-build --key="$KEY" --rpm "$pkg-$ver-$rel.$ARCH" ||
+            koji download-build --key="$KEY" --rpm "$pkg-$ver-$rel.noarch"; }) ||
+        echo "not on Koji: $pkg-$ver-$rel"
+    done
+done < <(rpm -qa --qf '%{SOURCERPM}\n' | grep -E '^(kf6|qt6|plasma|libplasma|kwin|kdecoration|layer-shell-qt|libksysguard|kglobalacceld|kscreenlocker)-' | sort -u)
+createrepo_c "$KOJI"
+
 # list installed KF6/Qt/Plasma packages so dnf keeps their versions
 mapfile -t PIN < <(rpm -qa --qf '%{NAME}-%{VERSION}\n' 'kf6-*' 'qt6-*' 'plasma-*' 'libplasma*' 'kwin*')
 
-dnf install -y gcc gcc-c++ cmake make extra-cmake-modules plasma-workspace-devel libksysguard-devel unzip kvantum qt6-qtmultimedia-devel qt6-qt5compat-devel libplasma-devel qt6-qtbase-devel qt6-qtwayland-devel plasma-activities-devel kf6-kpackage-devel kf6-kglobalaccel-devel qt6-qtsvg-devel wayland-devel plasma-wayland-protocols kf6-ksvg-devel kf6-kcrash-devel kf6-kguiaddons-devel kf6-kcmutils-devel kf6-kio-devel kdecoration-devel kf6-ki18n-devel kf6-knotifications-devel kf6-kirigami-devel kf6-kiconthemes-devel gmp-ecm-devel kf5-plasma-devel libepoxy-devel kwin-devel kf6-karchive kf6-karchive-devel plasma-wayland-protocols-devel qt6-qtbase-private-devel qt6-qtbase-devel kf6-knewstuff-devel kf6-knotifyconfig-devel kf6-attica-devel kf6-krunner-devel kf6-kdbusaddons-devel kf6-sonnet-devel plasma5support-devel plasma-activities-stats-devel polkit-qt6-1-devel qt-devel libdrm-devel kf6-kitemmodels-devel kf6-kstatusnotifieritem-devel kf6-frameworkintegration-devel wayland-protocols-devel kscreenlocker-devel ninja-build layer-shell-qt-devel kf6-kglobalaccel-devel kglobalacceld-devel "${PIN[@]}" --setopt=disable_excludes=* --setopt=best=False
+dnf install -y gcc gcc-c++ cmake make extra-cmake-modules plasma-workspace-devel libksysguard-devel unzip kvantum qt6-qtmultimedia-devel qt6-qt5compat-devel libplasma-devel qt6-qtbase-devel qt6-qtwayland-devel plasma-activities-devel kf6-kpackage-devel kf6-kglobalaccel-devel qt6-qtsvg-devel wayland-devel plasma-wayland-protocols kf6-ksvg-devel kf6-kcrash-devel kf6-kguiaddons-devel kf6-kcmutils-devel kf6-kio-devel kdecoration-devel kf6-ki18n-devel kf6-knotifications-devel kf6-kirigami-devel kf6-kiconthemes-devel gmp-ecm-devel kf5-plasma-devel libepoxy-devel kwin-devel kf6-karchive kf6-karchive-devel plasma-wayland-protocols-devel qt6-qtbase-private-devel qt6-qtbase-devel kf6-knewstuff-devel kf6-knotifyconfig-devel kf6-attica-devel kf6-krunner-devel kf6-kdbusaddons-devel kf6-sonnet-devel plasma5support-devel plasma-activities-stats-devel polkit-qt6-1-devel qt-devel libdrm-devel kf6-kitemmodels-devel kf6-kstatusnotifieritem-devel kf6-frameworkintegration-devel wayland-protocols-devel kscreenlocker-devel ninja-build layer-shell-qt-devel kf6-kglobalaccel-devel kglobalacceld-devel "${PIN[@]}" --setopt=disable_excludes=* --setopt=best=False --repofrompath=koji,/tmp/koji --setopt=koji.priority=1 --setopt=koji.gpgcheck=1 --setopt=koji.gpgkey=file://$KEYFILE
 
 git clone https://gitgud.io/aeroshell/atp/aerothemeplasma.git aerothemeplasma
 cd aerothemeplasma
@@ -92,4 +113,10 @@ else
     exit 1
 fi
 
-rm -rf /tmp/win7theme
+# remove build packages that weren't there before
+mapfile -t NEW < <(comm -13 /tmp/win7theme/before.txt <(rpm -qa --qf '%{NAME}.%{ARCH}\n' | sort -u))
+if ((${#NEW[@]})); then
+    dnf remove -y --no-autoremove --setopt=disable_excludes=* "${NEW[@]}"
+fi
+
+rm -rf /tmp/koji /tmp/win7theme
