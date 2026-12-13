@@ -41,7 +41,7 @@ rpm -qa --qf '%{NAME}.%{ARCH}\n' | sort -u > /tmp/win7theme/before.txt
 dnf install -y createrepo_c koji
 KOJI=/tmp/koji; mkdir -p "$KOJI"; ARCH=$(uname -m)
 # Fedora's signing key, so downloaded packages are verified
-KEYFILE=/etc/pki/rpm-gpg/RPM-GPG-KEY-fedora-$(rpm -E %fedora)-primary
+KEYFILE=/usr/share/pki/rpm-gpg/RPM-GPG-KEY-fedora-$(rpm -E %fedora)-primary
 KEY=$(gpg --show-keys --with-colons "$KEYFILE" | awk -F: '/^pub/ && !k {k=tolower(substr($5,9))} END {print k}')
 DEVELS=$(dnf -q repoquery --setopt=disable_excludes=* --qf '%{name} %{sourcerpm}\n' '*-devel' |
     sed -E 's/-[^-]+-[^-]+\.src\.rpm$//' | sort -u)
