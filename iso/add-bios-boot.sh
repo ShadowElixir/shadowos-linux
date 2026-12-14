@@ -15,12 +15,8 @@ trap 'rm -rf "$WORK"' EXIT
 
 SUDO=""
 [ "$(id -u)" -eq 0 ] || SUDO=sudo
-# xorriso lives in "universe"; earlier steps (disk cleanup / Titanoboa) can leave the apt lists empty
-$SUDO apt-get install -y -qq software-properties-common >/dev/null 2>&1 || true
-$SUDO add-apt-repository -y universe >/dev/null 2>&1 || true
-$SUDO rm -rf /var/lib/apt/lists/*
-$SUDO apt-get update
-$SUDO apt-get install -y xorriso grub-pc-bin grub-common
+$SUDO apt-get update -qq
+$SUDO apt-get install -y -qq xorriso grub-pc-bin grub-common
 
 xorriso -indev "$ISO" -find /boot/grub2/grub.cfg -name grub.cfg 2>/dev/null | grep -q grub.cfg || {
     echo "ERROR: /boot/grub2/grub.cfg is missing from the ISO" >&2
