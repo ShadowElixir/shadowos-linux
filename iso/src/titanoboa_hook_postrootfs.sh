@@ -16,7 +16,10 @@ OPENH264=()
 if dnf repolist --all 2>/dev/null | grep -q '^fedora-cisco-openh264'; then
     OPENH264=(--enable-repo=fedora-cisco-openh264)
 fi
-dnf install -qy "${OPENH264[@]}" --allowerasing \
+# Bazzite excludes noopenh264, but firefox/libheif need its libopenh264.so.8, so lift excludes there only
+EXCLUDES=()
+[ "${FLAVOR:-}" = "bazzite" ] && EXCLUDES=(--setopt=disable_excludes=*)
+dnf install -qy "${OPENH264[@]}" "${EXCLUDES[@]}" --allowerasing \
     firefox anaconda-live libblockdev-btrfs libblockdev-lvm libblockdev-dm
 
 mkdir -p /var/lib/rpm-state # Needed for Anaconda Web UI

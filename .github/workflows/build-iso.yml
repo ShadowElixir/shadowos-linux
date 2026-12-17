@@ -340,7 +340,7 @@ jobs:
             ${{ steps.final_path.outputs.iso_path }}/${{ steps.iso_name.outputs.iso_file }}
             ${{ steps.final_path.outputs.iso_path }}/${{ steps.iso_name.outputs.iso_file }}-CHECKSUM
           name: ${{ steps.meta.outputs.full_iso_name }}-f${{ steps.clean_version.outputs.stable_one }}-${{ steps.meta.outputs.arch }}-${{ steps.meta.outputs.date }}-${{ steps.meta.outputs.sha_short }}.zip
-          retention-days: 4
+          retention-days: 3
           compression-level: 0
 
       - name: Upload ISO to SourceForge
@@ -374,7 +374,7 @@ jobs:
           install -m 600 /dev/stdin ~/.ssh/sf_key <<< "$SF_SSH_KEY"
           ssh-keyscan frs.sourceforge.net >> ~/.ssh/known_hosts
 
-          SSH_CMD="ssh -i ~/.ssh/sf_key -o WarnWeakCrypto=no"
+          SSH_CMD="ssh -i ~/.ssh/sf_key -o WarnWeakCrypto=no -o ConnectTimeout=30 -o ServerAliveInterval=30"
           REMOTE_BASE="/home/frs/project/$SF_PROJECT/$SUB"
 
           REMOTE="$SF_USER,$SF_PROJECT@frs.sourceforge.net"
@@ -407,7 +407,6 @@ jobs:
             "$REMOTE:$REMOTE_BASE/"
 
       - name: Set SourceForge default download
-        continue-on-error: true
         if: matrix.filename == 'shadowos-linux' && matrix.arch == 'x86_64'
         shell: bash
         env:
@@ -423,3 +422,37 @@ jobs:
             -d "api_key=$SF_API_KEY" \
             "https://sourceforge.net/projects/$SF_PROJECT/files/$FOLDER/cosmic/amd-intel/nosteam/stable/$ISO")
           echo "$RESPONSE" | jq -e '.error | not' > /dev/null || { echo "SourceForge API error: $(echo "$RESPONSE" | jq -r .error)" >&2; exit 1; }
+
+  cleanup-sourceforge:
+    name: Delete old SourceForge uploads
+    needs: [generate-iso-matrix, build]
+    if: ${{ always() && needs.generate-iso-matrix.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete SourceForge folders older than 3 days
+        shell: bash
+        env:
+          SF_SSH_KEY: ${{ secrets.SF_SSH_KEY }}
+          SF_USER: shadowelixir
+          SF_PROJECT: shadowos-linux
+          KEEP_DAYS: "3"
+        run: |
+          install -m 700 -d ~/.ssh
+          install -m 600 /dev/stdin ~/.ssh/sf_key <<< "$SF_SSH_KEY"
+          ssh-keyscan frs.sourceforge.net >> ~/.ssh/known_hosts
+
+          SSH_CMD="ssh -i ~/.ssh/sf_key -o WarnWeakCrypto=no -o ConnectTimeout=30 -o ServerAliveInterval=30"
+          REMOTE="$SF_USER,$SF_PROJECT@frs.sourceforge.net:/home/frs/project/$SF_PROJECT/"
+          CUTOFF=$(date -u -d "$KEEP_DAYS days ago" +%Y%m%d)
+          EMPTY=$(mktemp -d)
+
+          # Top-level folders are named <YYYYMMDD>-<commit>
+          LISTING=$(rsync --list-only --timeout=60 -e "$SSH_CMD" "$REMOTE") || { echo "Could not list SourceForge, skipping cleanup" >&2; exit 0; }
+          echo "$LISTING" | awk '$1 ~ /^d/ {print $NF}' | grep -E '^[0-9]{8}-' | while read -r name; do
+            if [ "${name:0:8}" -lt "$CUTOFF" ]; then
+              echo "Deleting $name"
+              rsync -r --delete --timeout=120 \
+                --include="$name/***" --exclude='*' \
+                -e "$SSH_CMD" "$EMPTY/" "$REMOTE" || echo "Failed to delete $name" >&2
+            fi
+          done
