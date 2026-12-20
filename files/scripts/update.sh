@@ -1,14 +1,19 @@
 #!/usr/bin/env bash
-# Appends mozilla-gnome-theme-update to systemUpdateCommand in /etc/bazzite-updater/config.ini
+# Appends mozilla-gnome-theme-update to systemUpdateCommand in the bazzite-updater config.
+# Prefers /usr/share (new package layout), falls back to /etc (old layout). Skips if neither exists.
 
 set -euo pipefail
 
-CONFIG="/etc/bazzite-updater/config.ini"
 APPEND=" \&\& /usr/libexec/topgrade/mozilla-gnome-theme-update"
 
-if [[ ! -f "$CONFIG" ]]; then
-    echo "ERROR: $CONFIG not found" >&2
-    exit 1
+CONFIG=""
+for f in /usr/share/bazzite-updater/config.ini /etc/bazzite-updater/config.ini; do
+    [[ -f "$f" ]] && CONFIG="$f" && break
+done
+
+if [[ -z "$CONFIG" ]]; then
+    echo "WARNING: bazzite-updater config.ini not found, skipping." >&2
+    exit 0
 fi
 
 # Check if already patched
@@ -22,6 +27,5 @@ if grep -qP "^systemUpdateCommand=" "$CONFIG"; then
     sed -i "s#^\(systemUpdateCommand=.*\)#\1${APPEND}#" "$CONFIG"
     echo "Patched systemUpdateCommand in $CONFIG"
 else
-    echo "ERROR: systemUpdateCommand not found in $CONFIG" >&2
-    exit 1
+    echo "WARNING: systemUpdateCommand not found in $CONFIG, skipping." >&2
 fi

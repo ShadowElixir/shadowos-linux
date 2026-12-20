@@ -97,20 +97,21 @@ mkdir -p /etc/ublue-os
 [ -f /etc/ublue-os/topgrade.toml ] || touch /etc/ublue-os/topgrade.toml
 echo '"Windows 7 GTK Theme" = "/usr/libexec/topgrade/windows-7-gtk-theme-update"' >> /etc/ublue-os/topgrade.toml
 
-CONFIG="/etc/bazzite-updater/config.ini"
+CONFIG=""
+for f in /usr/share/bazzite-updater/config.ini /etc/bazzite-updater/config.ini; do
+    [[ -f "$f" ]] && CONFIG="$f" && break
+done
 APPEND=" \&\& /usr/libexec/topgrade/windows-7-gtk-theme-update"
 
-if [[ ! -f "$CONFIG" ]]; then
-    echo "ERROR: $CONFIG not found" >&2
-    exit 1
+if [[ -z "$CONFIG" ]]; then
+    echo "WARNING: bazzite-updater config.ini not found, skipping." >&2
 elif grep -qP "^systemUpdateCommand=.*windows-7-gtk-theme-update" "$CONFIG"; then
     echo "Already patched, skipping."
 elif grep -qP "^systemUpdateCommand=" "$CONFIG"; then
     sed -i "s#^\(systemUpdateCommand=.*\)#\1${APPEND}#" "$CONFIG"
     echo "Patched systemUpdateCommand in $CONFIG"
 else
-    echo "ERROR: systemUpdateCommand not found in $CONFIG" >&2
-    exit 1
+    echo "WARNING: systemUpdateCommand not found in $CONFIG, skipping." >&2
 fi
 
 # remove build packages that weren't there before
