@@ -11,11 +11,8 @@ modules:
   - type: dnf
     repos:
       cleanup: true
-      copr:
-        - zeno/scrcpy
     install:
       packages:
-        - scrcpy
         - virt-manager
         - heimdall-frontend
         - python3-devel
@@ -44,6 +41,7 @@ modules:
       - uad.sh
       - quickgui.sh
       - update.sh
+      - scrcpy.sh
 
   - type: justfiles
     include:
