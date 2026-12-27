@@ -462,25 +462,3 @@ jobs:
                 -e "$SSH_CMD" "$EMPTY/" "$REMOTE" || echo "Failed to delete $name" >&2
             fi
           done
-
-      - name: Point SourceForge "latest" at this version
-        if: ${{ !cancelled() }}
-        shell: bash
-        env:
-          SF_USER: shadowelixir
-          SF_PROJECT: shadowos-linux
-          BUILD_DATE: ${{ needs.generate-iso-matrix.outputs.date }}
-        run: |
-          SSH_CMD="ssh -i ~/.ssh/sf_key -o WarnWeakCrypto=no -o ConnectTimeout=30 -o ServerAliveInterval=30"
-          REMOTE="$SF_USER,$SF_PROJECT@frs.sourceforge.net:/home/frs/project/$SF_PROJECT/"
-          FOLDER="$BUILD_DATE-${GITHUB_SHA::7}"
-
-          # Don't leave a dangling link if nothing was uploaded
-          if ! rsync --list-only --timeout=60 -e "$SSH_CMD" "$REMOTE$FOLDER/" >/dev/null; then
-            echo "$FOLDER not found on SourceForge, leaving latest unchanged"
-            exit 0
-          fi
-
-          STAGE=$(mktemp -d)
-          ln -s "$FOLDER" "$STAGE/latest"
-          rsync -l --timeout=60 -e "$SSH_CMD" "$STAGE/latest" "$REMOTE"
