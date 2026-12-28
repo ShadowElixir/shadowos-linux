@@ -119,6 +119,7 @@ make_fedora() {
     echo "  - linux/arm64"
     echo
     echo "modules:"
+    echo "  - from-file: common-lite.yml"
     echo "  - type: akmods"
     echo "    base: main"
 
@@ -131,7 +132,6 @@ make_fedora() {
         ;;
     esac
 
-    echo "  - from-file: common-lite.yml"
     flatpak_module "$name" false
     os_release "$name"
   } > "${OUT}/${name}.yml"
