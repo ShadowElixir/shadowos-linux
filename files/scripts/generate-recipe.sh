@@ -108,37 +108,49 @@ make_fedora() {
   local gpu=$1
   local name="shadowos-lite$(gpu_suffix "$gpu")"
 
-  {
-    echo "name: ${name}"
-    echo "description: Custom Fedora $(gpu_desc "$gpu")lite image."
-    echo "base-image: ghcr.io/blue-build/base-images/fedora-base"
-    echo "image-version: latest"
-    echo
-    echo "platforms:"
-    echo "  - linux/amd64"
-    echo "  - linux/arm64"
-    echo
-    echo "modules:"
-    echo "  - from-file: common-lite.yml"
-    echo "  - type: akmods"
-    if [ "$gpu" != "base" ]; then
-      echo "    env:"
-      echo "      MULTILIB: '0'"
-    fi
-    echo "    base: main"
+  for arch in amd64 arm64; do
+    local file="${name}-${arch}"
 
-    case "$gpu" in
-      nvidia)
-        echo "    nvidia-driver: nvidia-open"
-        ;;
-      nvidia-legacy)
-        echo "    nvidia-driver: nvidia"
-        ;;
-    esac
+    {
+      echo "name: ${name}"
+      echo "description: Custom Fedora $(gpu_desc "$gpu")lite image."
+      echo "base-image: ghcr.io/blue-build/base-images/fedora-base$(nvidia_pad "$gpu")"
+      echo "image-version: latest"
+      echo
+      echo "platforms:"
+      echo "  - linux/${arch}"
+      echo
+      echo "modules:"
+      echo "  - from-file: common-lite.yml"
 
-    flatpak_module "$name" false
-    os_release "$name"
-  } > "${OUT}/${name}.yml"
+      if [ "$arch" = "amd64" ]; then
+        if [ "$gpu" != "base" ]; then
+          echo "  - type: script"
+          echo "    scripts:"
+          echo "      - remove-nvidia.sh"
+        fi
+
+        echo "  - type: akmods"
+        if [ "$gpu" != "base" ]; then
+          echo "    env:"
+          echo "      MULTILIB: '0'"
+        fi
+        echo "    base: main"
+
+        case "$gpu" in
+          nvidia)
+            echo "    nvidia-driver: nvidia-open"
+            ;;
+          nvidia-legacy)
+            echo "    nvidia-driver: nvidia"
+            ;;
+        esac
+      fi
+
+      flatpak_module "$name" false
+      os_release "$name"
+    } > "${OUT}/${file}.yml"
+  done
 }
 
 # ---------- generate ----------
