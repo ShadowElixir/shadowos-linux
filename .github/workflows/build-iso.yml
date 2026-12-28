@@ -58,7 +58,7 @@ jobs:
               esac
 
               if [ "$flavor" = "lite" ]; then
-                if grep -qE '^[[:space:]]+nvidia-driver:' "$recipe"; then
+                if grep -q 'nvidia-akmods\.sh' "$recipe"; then
                   nvidia=true
                 else
                   nvidia=false
