@@ -123,28 +123,18 @@ make_fedora() {
       echo "modules:"
       echo "  - from-file: common-lite.yml"
 
-      if [ "$arch" = "amd64" ]; then
-        if [ "$gpu" != "base" ]; then
-          echo "  - type: script"
-          echo "    scripts:"
-          echo "      - remove-nvidia.sh"
-        fi
+      if [ "$arch" = "amd64" ] && [ "$gpu" != "base" ]; then
+        local driver="nvidia-open"
+        [ "$gpu" = "nvidia-legacy" ] && driver="nvidia"
 
+        echo "  - type: script"
+        echo "    scripts:"
+        echo "      - remove-nvidia.sh"
         echo "  - type: akmods"
-        if [ "$gpu" != "base" ]; then
-          echo "    env:"
-          echo "      MULTILIB: '0'"
-        fi
+        echo "    env:"
+        echo "      MULTILIB: '0'"
         echo "    base: main"
-
-        case "$gpu" in
-          nvidia)
-            echo "    nvidia-driver: nvidia-open"
-            ;;
-          nvidia-legacy)
-            echo "    nvidia-driver: nvidia"
-            ;;
-        esac
+        echo "    nvidia-driver: ${driver}"
       fi
 
       flatpak_module "$name" false
