@@ -9,6 +9,10 @@ modules:
         destination: /
 
   - type: dnf
+    repos:
+      cleanup: true
+      enable:
+        - terra
     install:
       packages:
         - virt-manager

@@ -111,7 +111,7 @@ make_fedora() {
   {
     echo "name: ${name}"
     echo "description: Custom Fedora $(gpu_desc "$gpu")lite image."
-    echo "base-image: ghcr.io/blue-build/base-images/fedora-base$(nvidia_pad "$gpu")"
+    echo "base-image: ghcr.io/blue-build/base-images/fedora-base"
     echo "image-version: latest"
     echo
     echo "platforms:"
