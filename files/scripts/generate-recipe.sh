@@ -108,39 +108,34 @@ make_fedora() {
   local gpu=$1
   local name="shadowos-lite$(gpu_suffix "$gpu")"
 
-  for arch in amd64 arm64; do
-    local file="${name}-${arch}"
+  {
+    echo "name: ${name}"
+    echo "description: Custom Fedora $(gpu_desc "$gpu")lite image."
+    echo "base-image: ghcr.io/blue-build/base-images/fedora-base$(nvidia_pad "$gpu")"
+    echo "image-version: latest"
+    echo
+    echo "platforms:"
+    echo "  - linux/amd64"
+    echo "  - linux/arm64"
+    echo
+    echo "modules:"
+    echo "  - from-file: common-lite.yml"
 
-    {
-      echo "name: ${name}"
-      echo "description: Custom Fedora $(gpu_desc "$gpu")lite image."
-      echo "base-image: ghcr.io/blue-build/base-images/fedora-base$(nvidia_pad "$gpu")"
-      echo "image-version: latest"
-      echo
-      echo "platforms:"
-      echo "  - linux/${arch}"
-      echo
-      echo "modules:"
-      echo "  - from-file: common-lite.yml"
+    if [ "$gpu" != "base" ]; then
+      local driver="nvidia-open"
+      [ "$gpu" = "nvidia-legacy" ] && driver="nvidia"
 
-      if [ "$arch" = "amd64" ] && [ "$gpu" != "base" ]; then
-        local driver="nvidia-open"
-        [ "$gpu" = "nvidia-legacy" ] && driver="nvidia"
+      echo "  - type: script"
+      echo "    env:"
+      echo "      DRIVER: ${driver}"
+      echo "      MULTILIB: '0'"
+      echo "    scripts:"
+      echo "      - nvidia-akmods.sh"
+    fi
 
-        echo "  - type: script"
-        echo "    scripts:"
-        echo "      - remove-nvidia.sh"
-        echo "  - type: akmods"
-        echo "    env:"
-        echo "      MULTILIB: '0'"
-        echo "    base: main"
-        echo "    nvidia-driver: ${driver}"
-      fi
-
-      flatpak_module "$name" false
-      os_release "$name"
-    } > "${OUT}/${file}.yml"
-  done
+    flatpak_module "$name" false
+    os_release "$name"
+  } > "${OUT}/${name}.yml"
 }
 
 # ---------- generate ----------
