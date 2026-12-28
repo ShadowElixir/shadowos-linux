@@ -11,11 +11,14 @@ modules:
   - type: dnf
     repos:
       cleanup: true
+      files:
+        - https://github.com/terrapkg/subatomic-repos/raw/main/terra.repo
     install:
       packages:
         - virt-manager
         - heimdall-frontend
         - python3-devel
+        - scrcpy
     remove:
       packages:
         - bazaar
@@ -41,7 +44,6 @@ modules:
       - uad.sh
       - quickgui.sh
       - update.sh
-      - scrcpy.sh
 
   - type: justfiles
     include:
