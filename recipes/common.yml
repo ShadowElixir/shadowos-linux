@@ -10,7 +10,6 @@ modules:
 
   - type: dnf
     repos:
-      cleanup: true
       enable:
         - terra
     install:
@@ -28,6 +27,12 @@ modules:
         - epiphany-runtime
         - makemkv
         - lutris
+
+# Disable terra
+  - type: dnf
+    repos:
+      disable:
+        - terra
 
   - type: script
     snippets:
