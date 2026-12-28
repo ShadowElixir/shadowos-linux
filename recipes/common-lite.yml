@@ -23,12 +23,6 @@ modules:
         - lightdm
         - dnf5-plugins
         - lxqt-x11-session
-        - mesa-dri-drivers
-        - mesa-filesystem
-        - mesa-libEGL
-        - mesa-libGL
-        - mesa-libgbm
-        - mesa-vulkan-drivers
     group-install:
       packages:
         - lxqt-desktop-environment

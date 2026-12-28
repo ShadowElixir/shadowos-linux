@@ -9,7 +9,6 @@ modules:
         destination: /
 
   - type: dnf
-    repos:
     install:
       packages:
         - virt-manager

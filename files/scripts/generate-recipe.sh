@@ -121,6 +121,10 @@ make_fedora() {
     echo "modules:"
     echo "  - from-file: common-lite.yml"
     echo "  - type: akmods"
+    if [ "$gpu" != "base" ]; then
+      echo "    env:"
+      echo "      MULTILIB: '0'"
+    fi
     echo "    base: main"
 
     case "$gpu" in
