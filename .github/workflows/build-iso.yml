@@ -52,8 +52,23 @@ jobs:
               base=$(sed -n 's/^base-image: *//p' "$recipe")
               [ -n "$desktop" ] && [ -n "$base" ] || { echo "Could not read desktop/base image from $recipe" >&2; exit 1; }
 
-              case "$base" in *ublue-os/bazzite*) flavor=bazzite ;; *) flavor=lite ;; esac
-              case "$base" in *nvidia*) nvidia=true ;; *) nvidia=false ;; esac
+              case "$base" in
+                *ublue-os/bazzite*) flavor=bazzite ;;
+                *) flavor=lite ;;
+              esac
+
+              if [ "$flavor" = "lite" ]; then
+                if grep -qE '^[[:space:]]+nvidia-driver:' "$recipe"; then
+                  nvidia=true
+                else
+                  nvidia=false
+                fi
+              else
+                case "$base" in
+                  *nvidia*) nvidia=true ;;
+                  *) nvidia=false ;;
+                esac
+              fi
 
               archs="x86_64"
               [ "$desktop" = "lite" ] && archs="x86_64 arm64"

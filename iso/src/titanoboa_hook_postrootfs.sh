@@ -197,10 +197,12 @@ mkdir -p /tmp/anacoda_custom_logs
 %end
 KICKSTART
 
-### Secure Boot key enrollment (Bazzite-based images only) ###
-# Bazzite-based images ship a kernel/modules signed with the Universal Blue key,
-# so Secure Boot users must enroll it. Lite images use Fedora's signed kernel.
-if [ "${FLAVOR:-}" = "bazzite" ]; then
+### Secure Boot key enrollment (Bazzite and Lite NVIDIA images) ###
+# Bazzite images use Universal Blue-signed kernel/modules. Lite NVIDIA images
+# use the UBlue main kernel and NVIDIA modules through the akmods module.
+# Lite non-NVIDIA images retain Fedora's signed kernel and need no MOK enrollment.
+if [ "${FLAVOR:-}" = "bazzite" ] || \
+    { [ "${FLAVOR:-}" = "lite" ] && [ "$NVIDIA" = "true" ]; }; then
     SBKEY_URL='https://github.com/ublue-os/akmods/raw/main/certs/public_key.der'
     SECUREBOOT_KEY="/usr/share/ublue-os/sb_pubkey.der"
     SECUREBOOT_DOC_URL="https://docs.bazzite.gg/sb"
