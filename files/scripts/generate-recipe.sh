@@ -119,6 +119,18 @@ make_fedora() {
     echo "  - linux/arm64"
     echo
     echo "modules:"
+    echo "  - type: akmods"
+    echo "    base: main"
+
+    case "$gpu" in
+      nvidia)
+        echo "    nvidia-driver: nvidia-open"
+        ;;
+      nvidia-legacy)
+        echo "    nvidia-driver: nvidia"
+        ;;
+    esac
+
     echo "  - from-file: common-lite.yml"
     flatpak_module "$name" false
     os_release "$name"
