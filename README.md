@@ -231,7 +231,7 @@ VARIANT="shadowos-lite${GPU}:latest"
 
 - Rebase to the unsigned image, to get the proper signing keys and policies installed:
   ```
-  rpm-ostree rebase ostree-unverified-registry:ghcr.io/shadowelixir/$VARIANT
+  bootc switch ghcr.io/shadowelixir/$VARIANT
   ```
 - Reboot to complete the rebase:
   ```
@@ -239,7 +239,7 @@ VARIANT="shadowos-lite${GPU}:latest"
   ```
 - Then rebase to the signed image, like so:
   ```
-  (source /etc/os-release && rpm-ostree rebase ostree-image-signed:docker://ghcr.io/shadowelixir/$VARIANT_ID:$RELEASE_TYPE)
+  (source /etc/os-release && bootc switch --enforce-container-sigpolicy ghcr.io/shadowelixir/$VARIANT_ID:$RELEASE_TYPE)
   ```
 - Reboot again to complete the installation
   ```
@@ -254,7 +254,7 @@ VARIANT="shadowos-lite${GPU}:latest"
 - Run this command:
     
   ```
-  rpm-ostree rebase ostree-image-signed:docker://ghcr.io/shadowelixir/$VARIANT
+  bootc switch --enforce-container-sigpolicy ghcr.io/shadowelixir/$VARIANT
   ```
 - Reboot to complete the rebase:
   ```
