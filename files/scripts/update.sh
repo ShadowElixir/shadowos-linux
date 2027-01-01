@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Appends mozilla-gnome-theme-update to systemUpdateCommand in the bazzite-updater config.
+# Appends mozilla-gnome-theme-update to systemUpdateCommand in the teal-updater config.
 # Prefers /usr/share (new package layout), falls back to /etc (old layout). Skips if neither exists.
 
 set -euo pipefail
@@ -7,12 +7,12 @@ set -euo pipefail
 APPEND=" \&\& /usr/libexec/topgrade/mozilla-gnome-theme-update"
 
 CONFIG=""
-for f in /usr/share/bazzite-updater/config.ini /etc/bazzite-updater/config.ini; do
+for f in /usr/share/teal-updater/config.ini /etc/teal-updater/config.ini; do
     [[ -f "$f" ]] && CONFIG="$f" && break
 done
 
 if [[ -z "$CONFIG" ]]; then
-    echo "WARNING: bazzite-updater config.ini not found, skipping." >&2
+    echo "WARNING: teal-updater config.ini not found, skipping." >&2
     exit 0
 fi
 
