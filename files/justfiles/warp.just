@@ -27,3 +27,17 @@ toggle-warp:
         echo "${green}Enabling WARP...${n}"
         sudo wg-quick up wgcf-profile
     fi
+
+# Toggle WARP at boot
+[group("Network")]
+toggle-warpstartup:
+    #!/usr/bin/bash
+    source /usr/lib/ujust/ujust.sh
+
+    if systemctl is-enabled --quiet wg-quick@wgcf-profile; then
+        echo "${red}Disabling WARP at boot...${n}"
+        sudo systemctl disable --now wg-quick@wgcf-profile
+    else
+        echo "${green}Enabling WARP at boot...${n}"
+        sudo systemctl enable --now wg-quick@wgcf-profile
+    fi
